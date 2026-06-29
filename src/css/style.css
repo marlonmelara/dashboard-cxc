@@ -657,7 +657,7 @@ body {
 .traffic-light[data-state="red"] .dot:nth-child(3) { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
 
 /* ============================================================
-   CHARTS GRID
+  CHARTS GRID
    ============================================================ */
 .charts-grid {
   display: grid;
@@ -673,7 +673,6 @@ body {
 
 .donut-container{
   display: flex;
-  flex-direction: column;
   height: 100%;
   place-content: center center;
 }
@@ -723,7 +722,11 @@ body {
 }
 
 .donut-legend-item:hover { background: var(--surface-2); }
-.donut-legend-item.active { border-color: var(--border); background: var(--surface-2); }
+
+.donut-legend-item.active {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
 
 .legend-color {
   width: 12px;
