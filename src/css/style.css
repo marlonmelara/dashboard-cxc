@@ -684,6 +684,18 @@ body {
   padding: 8px;
 }
 
+.charts-grid .card:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+}
+
+.charts-grid .card:nth-child(2) .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
 .donut-container{
   display: flex;
   height: 100%;
