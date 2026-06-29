@@ -60,7 +60,12 @@
   --radius-xl: 20px;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing:
+  border-box;
+}
 
 html { font-size: 14px; scroll-behavior: smooth; }
 
@@ -75,7 +80,7 @@ body {
 }
 
 /* ============================================================
-   HEADER / TOPBAR
+  HEADER / TOPBAR
    ============================================================ */
 .topbar {
   position: sticky;
@@ -97,7 +102,11 @@ body {
   margin: 0 auto;
 }
 
-.brand { display: flex; align-items: center; gap: 14px; }
+.brand {
+  display: flex;
+  align-items:
+  center; gap: 14px;
+}
 
 .brand-logo {
   display: grid;
@@ -154,7 +163,11 @@ body {
   color: var(--text);
 }
 
-.info-divider { width: 1px; height: 32px; background: var(--border); }
+.info-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--border);
+}
 
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 

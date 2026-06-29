@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   const kpiGrid = document.getElementById("kpiGrid");
-  kpiData.forEach((k) => {
+  kpiData.forEach((k, i) => {
     const card = document.createElement("div");
     card.className = "kpi-card";
     card.dataset.state = k.state;
@@ -259,6 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ${k.meta}
         </span>
       </div>
+      ${i === 0 ? `
       <div class="mini-bars">
         <span style="width:45%;background:#059669"></span>
         <span style="width:25%;background:#d97706"></span>
@@ -270,7 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span style="--c:#d97706">31–60</span>
         <span style="--c:#ea580c">61–90</span>
         <span style="--c:#dc2626">90+</span>
-      </div>
+      </div>` : ""}
     `;
     kpiGrid.appendChild(card);
   });
@@ -443,18 +444,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const linea = lineas.find((l) => l.id === c.linea);
     const tr = document.createElement("tr");
     tr.className = "row-critical";
-    const accionClass = c.accion.includes("Cobranza judicial")
-      ? "legal"
-      : c.accion.includes("Suspender")
-        ? "suspend"
-        : "collect";
     tr.innerHTML = `
       <td><div class="client-name"><span class="name">${c.nombre}</span></div></td>
       <td><span class="linea-tag ${c.linea}">${linea.nombre}</span></td>
       <td class="numeric">${fmtLarge(c.saldo)}</td>
       <td class="numeric">${c.dias}</td>
-      <td>${c.ejecutivo}</td>
-      <td><span class="action-tag ${accionClass}">${c.accion}</span></td>
       <td class="center"><span class="badge ${badgeClass(c.riesgo)}">${c.riesgo === "rojo" ? "Crítico" : "Alto"}</span></td>
     `;
     bodyCriticos.appendChild(tr);
