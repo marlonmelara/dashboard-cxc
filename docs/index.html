@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Cuentas por Cobrar | Análisis por Línea de Negocio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+  HEADER / TOPBAR
+  ============================================================ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+          <path d="M3 3v18h18"/>
+          <path d="M7 14l3-3 3 3 5-5"/>
+          <path d="M18 9h.01"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Cuentas por Cobrar</h1>
+        <p>Análisis por Línea de Negocio · CFO Dashboard</p>
+      </div>
+    </div>
+
+    <div class="topbar-info">
+      <div class="info-block">
+        <span class="label">Fecha de corte</span>
+        <span class="value" id="fechaCorte">30 Nov 2024</span>
+      </div>
+      <div class="info-divider"></div>
+      <div class="info-block">
+        <span class="label">Última actualización</span>
+        <span class="value" id="ultimaActualizacion">Hace 12 min</span>
+      </div>
+      <div class="info-divider"></div>
+      <div class="info-block">
+        <span class="label">Moneda</span>
+        <span class="value">CLP</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn" onclick="window.print()" title="Imprimir dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <div class="dropdown" id="exportDropdown">
+        <button class="btn btn-primary" onclick="toggleDropdown('exportDropdown')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" onclick="exportData('csv')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Exportar CSV
+          </button>
+          <button class="dropdown-item" onclick="exportData('excel')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+            Exportar Excel
+          </button>
+          <button class="dropdown-item" onclick="window.print()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+    DASHBOARD MAIN
+    ============================================================ -->
+<main class="dashboard">
+
+  <!-- A. KPI CARDS -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- B & E. Charts -->
+  <section class="charts-grid">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            </div>
+            Composición de la Cartera
+          </div>
+          <div class="card-subtitle">Distribución del saldo por línea</div>
+        </div>
+      </div>
+      <div class="card-body" style="padding: 12px 0 0;">
+        <div class="chart-container">
+          <div class="donut-container">
+            <canvas id="donutChart"></canvas>
+              <div class="donut-center">
+                <div class="total-label">Saldo Total</div>
+                <div class="total-value" id="donutTotal">$0</div>
+              </div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+            </div>
+            Antigüedad de Saldos por Línea
+          </div>
+          <div class="card-subtitle">Composición porcentual por rango de vencimiento</div>
+        </div>
+        <div style="display:flex; gap: 14px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#059669;"></span>0–30</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#d97706;"></span>31–60</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#ea580c;"></span>61–90</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#dc2626;"></span>90+</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="height: 300px;">
+          <canvas id="stackedChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C. Comparativo por Línea -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          Comparativo por Línea de Negocio
+        </div>
+        <div class="card-subtitle">Indicadores financieros y de riesgo por línea · clic en encabezados para ordenar</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tablaComparativo">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="linea">Línea</th>
+            <th class="sortable numeric" data-sort="saldo">Saldo</th>
+            <th class="sortable numeric" data-sort="pct">% Total</th>
+            <th class="sortable numeric" data-sort="pmcReal">PMC Real</th>
+            <th class="numeric">PMC Meta</th>
+            <th class="center">Cumpl.</th>
+            <th class="sortable numeric" data-sort="rotacion">Rotación</th>
+            <th class="numeric">0–30</th>
+            <th class="numeric">31–60</th>
+            <th class="numeric">61–90</th>
+            <th class="numeric">90+</th>
+            <th class="sortable numeric" data-sort="clientes">Clientes</th>
+            <th class="sortable" data-sort="concentracion">Concentración</th>
+          </tr>
+        </thead>
+        <tbody id="bodyComparativo"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- D & F. Aging + Top 5 -->
+  <section class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            Antigüedad de Saldos
+          </div>
+          <div class="card-subtitle">Distribución de la cartera por rango de vencimiento</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tablaAging">
+          <thead>
+            <tr>
+              <th>Rango</th>
+              <th class="numeric">Saldo</th>
+              <th class="numeric">%</th>
+              <th class="center">Clientes</th>
+              <th>Top 3 clientes</th>
+            </tr>
+          </thead>
+          <tbody id="bodyAging"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            Top 5 Clientes
+          </div>
+          <div class="card-subtitle">Mayores saldos de la cartera · ordenar por cualquier columna</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tablaTop5">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="nombre">Cliente</th>
+              <th>Línea</th>
+              <th class="sortable numeric" data-sort="saldo">Saldo</th>
+              <th class="sortable numeric" data-sort="pct">% Total</th>
+              <th class="sortable numeric" data-sort="antiguedad">Antig. Prom.</th>
+              <th class="center">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTop5"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- G. Clientes Críticos -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">
+          <div class="icon-box" style="background: var(--danger-bg); color: var(--danger);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          Clientes Críticos
+          <span class="badge badge-danger" id="criticosCount">0</span>
+        </div>
+        <div class="card-subtitle">Clientes con vencimiento superior a 60 días · requieren acción inmediata</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tablaCriticos">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="nombre">Cliente</th>
+            <th>Línea</th>
+            <th class="sortable numeric" data-sort="saldo">Saldo</th>
+            <th class="sortable numeric" data-sort="dias">Días Vencidos</th>
+            <th class="center">Riesgo</th>
+          </tr>
+        </thead>
+        <tbody id="bodyCriticos"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="index.js"></script>
+
