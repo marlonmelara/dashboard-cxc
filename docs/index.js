@@ -329,84 +329,6 @@ document.addEventListener("DOMContentLoaded", () => {
     legendEl.appendChild(item);
   });
 
-  // ─── Stacked Bar Chart ──────────────────────────────────────
-  const stackedCtx = document.getElementById("stackedChart").getContext("2d");
-  const agingLabels = ["0–30 días", "31–60 días", "61–90 días", "90+ días"];
-  const agingColors = ["#059669", "#d97706", "#ea580c", "#dc2626"];
-
-  const calcAging = (saldo, pcts) => pcts.map((p) => Math.round((saldo * p) / 100));
-
-  new Chart(stackedCtx, {
-    type: "bar",
-    data: {
-      labels: lineas.map((l) => l.nombre),
-      datasets: agingLabels.map((label, i) => ({
-        label,
-        data: lineas.map((l) => calcAging(l.saldo, l.aging)[i]),
-        backgroundColor: agingColors[i],
-        borderRadius: 2,
-      })),
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: {
-          stacked: true,
-          grid: { display: false },
-          ticks: { font: { family: "Manrope", weight: "600", size: 11 }, color: "#64748b" },
-        },
-        y: {
-          stacked: true,
-          grid: { color: "#e6ebf2" },
-          ticks: {
-            font: { family: "Space Grotesk", size: 11 },
-            color: "#64748b",
-            callback: (v) => "$" + (v / 1e6).toFixed(0) + "M",
-          },
-        },
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${fmtLarge(ctx.parsed.y)}`,
-          },
-        },
-      },
-    },
-  });
-
-  // ─── Comparativo Table ──────────────────────────────────────
-  const bodyComp = document.getElementById("bodyComparativo");
-  const cumplimiento = (real, meta) => Math.min(Math.round((meta / real) * 100), 100);
-
-  lineas.forEach((l) => {
-    const cumpl = cumplimiento(l.pmcReal, l.pmcMeta);
-    const cumplClass = cumpl >= 90 ? "success" : cumpl >= 70 ? "warning" : "danger";
-    const tr = document.createElement("tr");
-    const agingPcts = l.aging;
-    tr.innerHTML = `
-      <td><span class="linea-tag ${l.id}">${l.nombre}</span></td>
-      <td class="numeric">${fmtLarge(l.saldo)}</td>
-      <td class="numeric">${l.pctTotal.toFixed(1)}%</td>
-      <td class="numeric">${l.pmcReal}</td>
-      <td class="numeric">${l.pmcMeta}</td>
-      <td class="center">
-        <div class="progress"><div class="progress-fill ${cumplClass}" style="width:${cumpl}%"></div></div>
-        ${cumpl}%
-      </td>
-      <td class="numeric">${l.rotacion.toFixed(1)}</td>
-      <td class="numeric">${agingPcts[0]}%</td>
-      <td class="numeric">${agingPcts[1]}%</td>
-      <td class="numeric">${agingPcts[2]}%</td>
-      <td class="numeric">${agingPcts[3]}%</td>
-      <td class="numeric">${l.clientes}</td>
-      <td class="numeric"><span class="badge ${badgeClass(l.concentracion === "Alta" ? "warning" : l.concentracion === "Media" ? "warning" : "success")}">${l.concentracion}</span></td>
-    `;
-    bodyComp.appendChild(tr);
-  });
-
   // ─── Aging Table ────────────────────────────────────────────
   const bodyAging = document.getElementById("bodyAging");
   agingBuckets.forEach((b, i) => {
@@ -417,10 +339,23 @@ document.addEventListener("DOMContentLoaded", () => {
       <td class="numeric">${fmtLarge(b.saldo)}</td>
       <td class="numeric">${b.pct.toFixed(1)}%</td>
       <td class="center">${b.clientes}</td>
-      <td>${b.top3.join(", ")}</td>
     `;
     bodyAging.appendChild(tr);
   });
+
+  const footAging = document.getElementById("footAging");
+  const totalSaldoAging = agingBuckets.reduce((s, b) => s + b.saldo, 0);
+  const totalPctAging = agingBuckets.reduce((s, b) => s + b.pct, 0);
+  const totalClientesAging = agingBuckets.reduce((s, b) => s + b.clientes, 0);
+  const trFoot = document.createElement("tr");
+  trFoot.className = "total-row";
+  trFoot.innerHTML = `
+    <td class="center"><strong>Total</strong></td>
+    <td class="numeric"><strong>${fmtLarge(totalSaldoAging)}</strong></td>
+    <td class="numeric"><strong>${totalPctAging.toFixed(1)}%</strong></td>
+    <td class="center"><strong>${totalClientesAging}</strong></td>
+  `;
+  footAging.appendChild(trFoot);
 
   // ─── Top 5 Table ────────────────────────────────────────────
   const bodyTop5 = document.getElementById("bodyTop5");
@@ -432,11 +367,22 @@ document.addEventListener("DOMContentLoaded", () => {
       <td><span class="linea-tag ${c.linea}">${linea.nombre}</span></td>
       <td class="numeric">${fmtLarge(c.saldo)}</td>
       <td class="numeric">${c.pctTotal.toFixed(1)}%</td>
-      <td class="numeric">${c.antiguedad}</td>
-      <td class="center"><span class="badge ${badgeClass(c.estado)}">${c.estado === "success" ? "Saludable" : "En riesgo"}</span></td>
     `;
     bodyTop5.appendChild(tr);
   });
+
+  const footTop5 = document.getElementById("footTop5");
+  const totalSaldoTop5 = topClientes.reduce((s, c) => s + c.saldo, 0);
+  const totalPctTop5 = topClientes.reduce((s, c) => s + c.pctTotal, 0);
+  const trTop5 = document.createElement("tr");
+  trTop5.className = "total-row";
+  trTop5.innerHTML = `
+    <td class="center"><strong>Total</strong></td>
+    <td></td>
+    <td class="numeric"><strong>${fmtLarge(totalSaldoTop5)}</strong></td>
+    <td class="numeric"><strong>${totalPctTop5.toFixed(1)}%</strong></td>
+  `;
+  footTop5.appendChild(trTop5);
 
   // ─── Critical Clients Table ─────────────────────────────────
   const bodyCriticos = document.getElementById("bodyCriticos");
@@ -453,6 +399,20 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     bodyCriticos.appendChild(tr);
   });
+
+  const footCriticos = document.getElementById("footCriticos");
+  const totalSaldoCriticos = criticos.reduce((s, c) => s + c.saldo, 0);
+  const totalDiasCriticos = criticos.reduce((s, c) => s + c.dias, 0);
+  const trCrit = document.createElement("tr");
+  trCrit.className = "total-row";
+  trCrit.innerHTML = `
+    <td class="center"><strong>Total</strong></td>
+    <td></td>
+    <td class="numeric"><strong>${fmtLarge(totalSaldoCriticos)}</strong></td>
+    <td class="numeric"><strong>${totalDiasCriticos}</strong></td>
+    <td></td>
+  `;
+  footCriticos.appendChild(trCrit);
 
   // ─── Badge count ────────────────────────────────────────────
   document.getElementById("criticosCount").textContent = criticos.length;

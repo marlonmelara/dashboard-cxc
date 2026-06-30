@@ -86,8 +86,8 @@
   <!-- A. KPI CARDS -->
   <section class="kpi-grid" id="kpiGrid"></section>
 
-  <!-- B & E. Charts -->
-  <section class="charts-grid">
+  <!-- B. Donut + Aging -->
+  <section class="two-col">
     <div class="card">
       <div class="card-header">
         <div>
@@ -119,71 +119,6 @@
         <div>
           <div class="card-title">
             <div class="icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-            </div>
-            Antigüedad de Saldos por Línea
-          </div>
-          <div class="card-subtitle">Composición porcentual por rango de vencimiento</div>
-        </div>
-        <div style="display:flex; gap: 14px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#059669;"></span>0–30</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#d97706;"></span>31–60</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#ea580c;"></span>61–90</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#dc2626;"></span>90+</span>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="chart-container" style="height: 300px;">
-          <canvas id="stackedChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- C. Comparativo por Línea -->
-  <section class="card">
-    <div class="card-header">
-      <div>
-        <div class="card-title">
-          <div class="icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          </div>
-          Comparativo por Línea de Negocio
-        </div>
-        <div class="card-subtitle">Indicadores financieros y de riesgo por línea · clic en encabezados para ordenar</div>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table id="tablaComparativo">
-        <thead>
-          <tr>
-            <th class="sortable" data-sort="linea">Línea</th>
-            <th class="sortable numeric" data-sort="saldo">Saldo</th>
-            <th class="sortable numeric" data-sort="pct">% Total</th>
-            <th class="sortable numeric" data-sort="pmcReal">PMC Real</th>
-            <th class="numeric">PMC Meta</th>
-            <th class="center">Cumpl.</th>
-            <th class="sortable numeric" data-sort="rotacion">Rotación</th>
-            <th class="numeric">0–30</th>
-            <th class="numeric">31–60</th>
-            <th class="numeric">61–90</th>
-            <th class="numeric">90+</th>
-            <th class="sortable numeric" data-sort="clientes">Clientes</th>
-            <th class="sortable" data-sort="concentracion">Concentración</th>
-          </tr>
-        </thead>
-        <tbody id="bodyComparativo"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- D & F. Aging + Top 5 -->
-  <section class="two-col">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">
-            <div class="icon-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
             Antigüedad de Saldos
@@ -199,14 +134,17 @@
               <th class="numeric">Saldo</th>
               <th class="numeric">%</th>
               <th class="center">Clientes</th>
-              <th>Top 3 clientes</th>
             </tr>
           </thead>
           <tbody id="bodyAging"></tbody>
+          <tfoot id="footAging"></tfoot>
         </table>
       </div>
     </div>
+  </section>
 
+  <!-- C. Top 5 + Críticos -->
+  <section class="two-col">
     <div class="card">
       <div class="card-header">
         <div>
@@ -227,43 +165,42 @@
               <th>Línea</th>
               <th class="sortable numeric" data-sort="saldo">Saldo</th>
               <th class="sortable numeric" data-sort="pct">% Total</th>
-              <th class="sortable numeric" data-sort="antiguedad">Antig. Prom.</th>
-              <th class="center">Estado</th>
             </tr>
           </thead>
           <tbody id="bodyTop5"></tbody>
+          <tfoot id="footTop5"></tfoot>
         </table>
       </div>
     </div>
-  </section>
 
-  <!-- G. Clientes Críticos -->
-  <section class="card">
-    <div class="card-header">
-      <div>
-        <div class="card-title">
-          <div class="icon-box" style="background: var(--danger-bg); color: var(--danger);">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <div class="icon-box" style="background: var(--danger-bg); color: var(--danger);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            Clientes Críticos
+            <span class="badge badge-danger" id="criticosCount">0</span>
           </div>
-          Clientes Críticos
-          <span class="badge badge-danger" id="criticosCount">0</span>
+          <div class="card-subtitle">Clientes con vencimiento superior a 60 días · requieren acción inmediata</div>
         </div>
-        <div class="card-subtitle">Clientes con vencimiento superior a 60 días · requieren acción inmediata</div>
       </div>
-    </div>
-    <div class="table-wrap">
-      <table id="tablaCriticos">
-        <thead>
-          <tr>
-            <th class="sortable" data-sort="nombre">Cliente</th>
-            <th>Línea</th>
-            <th class="sortable numeric" data-sort="saldo">Saldo</th>
-            <th class="sortable numeric" data-sort="dias">Días Vencidos</th>
-            <th class="center">Riesgo</th>
-          </tr>
-        </thead>
-        <tbody id="bodyCriticos"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table id="tablaCriticos">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="nombre">Cliente</th>
+              <th>Línea</th>
+              <th class="sortable numeric" data-sort="saldo">Saldo</th>
+              <th class="sortable numeric" data-sort="dias">Días Vencidos</th>
+              <th class="center">Riesgo</th>
+            </tr>
+          </thead>
+          <tbody id="bodyCriticos"></tbody>
+          <tfoot id="footCriticos"></tfoot>
+        </table>
+      </div>
     </div>
   </section>
 

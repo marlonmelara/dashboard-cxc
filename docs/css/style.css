@@ -675,25 +675,13 @@ body {
 .charts-grid {
   display: grid;
   gap: 20px;
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: 1fr;
 }
 
 .chart-container {
   position: relative;
   height: 320px;
   padding: 8px;
-}
-
-.charts-grid .card:nth-child(2) {
-  display: flex;
-  flex-direction: column;
-}
-
-.charts-grid .card:nth-child(2) .card-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1;
 }
 
 .donut-container{
@@ -784,6 +772,29 @@ table {
   font-size: 0.83rem;
   border-collapse: collapse;
 }
+
+#tablaAging th:first-child,
+#tablaAging td:first-child { width: 30%; }
+#tablaAging th:nth-child(2),
+#tablaAging td:nth-child(2) { width: 35%; }
+#tablaAging th:nth-child(3),
+#tablaAging td:nth-child(3) { width: 15%; }
+#tablaAging th:nth-child(4),
+#tablaAging td:nth-child(4) { width: 20%; }
+
+#tablaTop5 th:first-child,
+#tablaTop5 td:first-child { width: 40%; }
+#tablaTop5 th:nth-child(2),
+#tablaTop5 td:nth-child(2) { width: 20%; }
+
+#tablaCriticos th:first-child,
+#tablaCriticos td:first-child { width: 35%; }
+#tablaCriticos th:nth-child(2),
+#tablaCriticos td:nth-child(2) { width: 18%; }
+#tablaCriticos th:nth-child(4),
+#tablaCriticos td:nth-child(4) { width: 15%; }
+#tablaCriticos th:nth-child(5),
+#tablaCriticos td:nth-child(5) { width: 15%; }
 
 thead th {
   position: sticky;
@@ -891,6 +902,9 @@ td.center, th.center { text-align: center; }
   grid-template-columns: 1fr 1fr;
 }
 
+.two-col .card { display: flex; flex-direction: column; }
+.two-col .card .table-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
 .row-critical { background: linear-gradient(90deg, rgb(254 226 226 / 40%) 0%, transparent 100%) !important; }
 .row-critical:hover { background: linear-gradient(90deg, rgb(254 226 226 / 60%) 0%, var(--surface-2) 100%) !important; }
 
@@ -903,6 +917,9 @@ td.center, th.center { text-align: center; }
 }
 
 .aging-row-90plus td:first-child { font-weight: 700; color: var(--danger); }
+
+.total-row td { border-top: 2px solid var(--border-strong); background: var(--surface-2); font-weight: 700; padding: 10px 14px; }
+.total-row td strong { font-weight: 700; }
 
 .client-name {
   display: flex;
